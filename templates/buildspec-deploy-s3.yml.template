@@ -1,0 +1,33 @@
+version: 0.2
+
+phases:
+  install:
+    runtime-versions:
+      nodejs: 18
+    commands:
+      - echo Installing S3 deployment tools...
+      - pip3 install awscli
+
+  pre_build:
+    commands:
+      - echo Pre-deployment setup for S3...
+      - echo "Deployment Type: ${DEPLOYMENT_TYPE}"
+      - echo Building static site...
+
+  build:
+    commands:
+      - echo Starting S3 static site deployment...
+      - npm run build
+      - echo Syncing files to S3...
+      - aws s3 sync ./build/ s3://$IMAGE_REPO_NAME-website --delete
+      - echo Invalidating CloudFront cache...
+      - |
+        DISTRIBUTION_ID=$(aws cloudfront list-distributions --query "DistributionList.Items[?Origins.Items[0].DomainName==\`$IMAGE_REPO_NAME-website.s3.amazonaws.com\`].Id" --output text)
+        if [ ! -z "$DISTRIBUTION_ID" ]; then
+          aws cloudfront create-invalidation --distribution-id $DISTRIBUTION_ID --paths "/*"
+        fi
+
+  post_build:
+    commands:
+      - echo S3 deployment completed
+      - echo Website URL: https://$IMAGE_REPO_NAME-website.s3-website-$AWS_DEFAULT_REGION.amazonaws.com

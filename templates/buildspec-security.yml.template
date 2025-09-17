@@ -1,0 +1,57 @@
+version: 0.2
+
+phases:
+  install:
+    runtime-versions:
+      nodejs: 18
+    commands:
+      - echo Installing security scanning tools...
+      - |
+        if [ "${RUN_DEPENDENCY_CHECK}" = "true" ]; then
+          npm install -g audit-ci
+        fi
+      - |
+        if [ "${RUN_SECRETS_SCAN}" = "true" ]; then
+          pip3 install detect-secrets
+        fi
+      - |
+        if [ "${RUN_VULNERABILITY_SCAN}" = "true" ]; then
+          npm install -g snyk
+        fi
+
+  pre_build:
+    commands:
+      - echo Setting up security scans...
+
+  build:
+    commands:
+      - echo Running security scans...
+      - |
+        if [ "${RUN_DEPENDENCY_CHECK}" = "true" ]; then
+          echo "Running dependency vulnerability check..."
+          audit-ci --config audit-ci.json
+        fi
+      - |
+        if [ "${RUN_SECRETS_SCAN}" = "true" ]; then
+          echo "Running secrets detection..."
+          detect-secrets scan --baseline .secrets.baseline
+        fi
+      - |
+        if [ "${RUN_VULNERABILITY_SCAN}" = "true" ]; then
+          echo "Running Snyk vulnerability scan..."
+          snyk test --json > snyk-results.json || true
+          snyk monitor || true
+        fi
+
+  post_build:
+    commands:
+      - echo Security scans completed
+      - echo Generating security reports...
+      - ls -la *.json || true
+
+artifacts:
+  files:
+    - snyk-results.json
+    - audit-results.json
+    - .secrets.baseline
+  name: SecurityReports

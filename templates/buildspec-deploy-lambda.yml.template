@@ -1,0 +1,36 @@
+version: 0.2
+
+phases:
+  install:
+    runtime-versions:
+      nodejs: 18
+    commands:
+      - echo Installing Lambda deployment tools...
+      - pip3 install awscli
+      - npm install -g serverless
+
+  pre_build:
+    commands:
+      - echo Pre-deployment setup for Lambda...
+      - echo "Deployment Type: ${DEPLOYMENT_TYPE}"
+
+  build:
+    commands:
+      - echo Starting Lambda deployment...
+      - echo Building Lambda package...
+      - npm run build
+      - echo Deploying Lambda function...
+      - |
+        if [ -f serverless.yml ]; then
+          serverless deploy --stage production
+        else
+          zip -r lambda-function.zip .
+          aws lambda update-function-code --function-name $IMAGE_REPO_NAME --zip-file fileb://lambda-function.zip
+        fi
+
+  post_build:
+    commands:
+      - echo Lambda deployment completed
+      - echo Verifying function health...
+      - aws lambda invoke --function-name $IMAGE_REPO_NAME response.json
+      - cat response.json

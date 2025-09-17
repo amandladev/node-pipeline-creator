@@ -1,0 +1,44 @@
+version: 0.2
+
+phases:
+  install:
+    runtime-versions:
+      nodejs: 18
+    commands:
+      - echo Installing EC2/CodeDeploy tools...
+      - pip3 install awscli
+      - yum update -y
+      - yum install -y ruby wget
+      - cd /home/ec2-user
+      - wget https://aws-codedeploy-$AWS_DEFAULT_REGION.s3.$AWS_DEFAULT_REGION.amazonaws.com/latest/install
+      - chmod +x ./install
+      - ./install auto
+
+  pre_build:
+    commands:
+      - echo Pre-deployment setup for EC2...
+      - echo "Deployment Type: ${DEPLOYMENT_TYPE}"
+
+  build:
+    commands:
+      - echo Starting CodeDeploy deployment...
+      - echo Creating deployment package...
+      - zip -r deployment-package.zip . -x "*.git*" "node_modules/*"
+      - echo Uploading to S3...
+      - aws s3 cp deployment-package.zip s3://$IMAGE_REPO_NAME-deployments/
+      - echo Creating CodeDeploy deployment...
+      - |
+        DEPLOYMENT_ID=$(aws deploy create-deployment \
+          --application-name $IMAGE_REPO_NAME-app \
+          --deployment-group-name production \
+          --s3-location bucket=$IMAGE_REPO_NAME-deployments,key=deployment-package.zip,bundleType=zip \
+          --query deploymentId --output text)
+        echo "Deployment ID: $DEPLOYMENT_ID"
+      - echo Waiting for deployment to complete...
+      - aws deploy wait deployment-successful --deployment-id $DEPLOYMENT_ID
+
+  post_build:
+    commands:
+      - echo EC2 deployment completed
+      - echo Verifying deployment status...
+      - aws deploy get-deployment --deployment-id $DEPLOYMENT_ID

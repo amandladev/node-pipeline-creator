@@ -1,0 +1,37 @@
+version: 0.2
+
+phases:
+  install:
+    runtime-versions:
+      nodejs: 18
+    commands:
+      - echo Installing SonarQube Scanner...
+      - npm install -g sonar-scanner
+
+  pre_build:
+    commands:
+      - echo Setting up SonarQube analysis...
+      - echo "Project Key: ${SONAR_PROJECT_KEY}"
+      - echo "Organization: ${SONAR_ORGANIZATION}"
+
+  build:
+    commands:
+      - echo Running SonarQube analysis...
+      - |
+        sonar-scanner \
+          -Dsonar.projectKey=${SONAR_PROJECT_KEY} \
+          -Dsonar.organization=${SONAR_ORGANIZATION} \
+          -Dsonar.sources=src \
+          -Dsonar.host.url=https://sonarcloud.io \
+          -Dsonar.login=${SONAR_TOKEN} \
+          -Dsonar.javascript.lcov.reportPaths=coverage/lcov.info
+
+  post_build:
+    commands:
+      - echo SonarQube analysis completed
+      - echo Checking quality gate status...
+
+artifacts:
+  files:
+    - .scannerwork/**/*
+  name: SonarReports

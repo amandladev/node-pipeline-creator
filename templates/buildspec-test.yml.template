@@ -1,0 +1,52 @@
+version: 0.2
+
+phases:
+  install:
+    runtime-versions:
+      nodejs: 18
+    commands:
+      - echo Installing test dependencies...
+      - npm ci
+      - |
+        if [ "${RUN_E2E_TESTS}" = "true" ]; then
+          npm install -g cypress
+        fi
+
+  pre_build:
+    commands:
+      - echo Pre-test setup...
+      - echo "Coverage threshold: ${COVERAGE_THRESHOLD}%"
+
+  build:
+    commands:
+      - echo Starting test execution...
+      - |
+        if [ "${RUN_UNIT_TESTS}" = "true" ]; then
+          echo "Running unit tests..."
+          npm run test:unit -- --coverage --coverageThreshold="${COVERAGE_THRESHOLD}"
+        fi
+      - |
+        if [ "${RUN_INTEGRATION_TESTS}" = "true" ]; then
+          echo "Running integration tests..."
+          npm run test:integration
+        fi
+      - |
+        if [ "${RUN_E2E_TESTS}" = "true" ]; then
+          echo "Running E2E tests..."
+          npm run test:e2e
+        fi
+
+  post_build:
+    commands:
+      - echo Test execution completed
+      - echo Generating test reports...
+      - |
+        if [ -d coverage ]; then
+          echo "Coverage report generated"
+        fi
+
+artifacts:
+  files:
+    - coverage/**/*
+    - test-results/**/*
+  name: TestReports

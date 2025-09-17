@@ -20,10 +20,10 @@ program
 // ASCII Art Banner
 const banner = chalk.cyan(`
 ┌─────────────────────────────────────────────────────────────┐
-│  🚀 Pipeline Creator CLI - Node.js Edition                 │
+│  🚀 Pipeline Creator CLI - Node.js Edition                  │
 │  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  │
-│  Enterprise-grade CI/CD pipelines on AWS with intelligent  │
-│  automation, powered by TypeScript and AWS CDK v2          │
+│  Enterprise-grade CI/CD pipelines on AWS with intelligent   │
+│  automation, powered by TypeScript and AWS CDK v2           │
 └─────────────────────────────────────────────────────────────┘
 `);
 

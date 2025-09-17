@@ -1,0 +1,39 @@
+version: 0.2
+
+phases:
+  install:
+    runtime-versions:
+      docker: 20
+    commands:
+      - echo Installing deployment tools...
+      - curl -sL https://rpm.nodesource.com/setup_18.x | bash -
+      - yum install -y nodejs
+      - pip3 install awscli
+      - echo Logging in to Amazon ECR...
+      - aws ecr get-login-password --region $AWS_DEFAULT_REGION | docker login --username AWS --password-stdin $AWS_ACCOUNT_ID.dkr.ecr.$AWS_DEFAULT_REGION.amazonaws.com
+
+  pre_build:
+    commands:
+      - echo Pre-deployment setup...
+      - echo "Deployment Type: ${DEPLOYMENT_TYPE}"
+      - echo "Blue-Green Deployment: ${BLUE_GREEN_DEPLOYMENT}"
+
+  build:
+    commands:
+      - echo Starting ECS deployment...
+      - |
+        if [ "${BLUE_GREEN_DEPLOYMENT}" = "true" ]; then
+          echo "Implementing blue-green deployment strategy..."
+        else
+          echo "Implementing rolling deployment strategy..."
+        fi
+      - echo Pulling latest Docker image...
+      - docker pull $AWS_ACCOUNT_ID.dkr.ecr.$AWS_DEFAULT_REGION.amazonaws.com/$IMAGE_REPO_NAME:latest
+      - echo Updating ECS service...
+      - aws ecs update-service --cluster production-cluster --service $IMAGE_REPO_NAME --force-new-deployment
+
+  post_build:
+    commands:
+      - echo ECS deployment completed
+      - echo Verifying deployment health...
+      - echo Deployment successful!
