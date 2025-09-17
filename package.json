@@ -1,0 +1,90 @@
+{
+  "name": "pipeline-creator-cli",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "A powerful CLI tool for creating and managing enterprise-grade CI/CD pipelines on AWS with intelligent automation - Node.js Edition",
+  "main": "dist/index.js",
+  "bin": {
+    "pipeline-node": "dist/cli.js"
+  },
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsx src/cli.ts",
+    "start": "node dist/cli.js",
+    "test": "jest",
+    "test:watch": "jest --watch",
+    "test:coverage": "jest --coverage",
+    "lint": "eslint src/**/*.ts",
+    "lint:fix": "eslint src/**/*.ts --fix",
+    "format": "prettier --write src/**/*.ts",
+    "clean": "rimraf dist",
+    "prebuild": "npm run clean",
+    "prepare": "npm run build",
+    "link": "npm link",
+    "unlink": "npm unlink -g pipeline-creator-cli"
+  },
+  "keywords": [
+    "aws",
+    "cdk",
+    "ci-cd",
+    "pipeline",
+    "devops",
+    "cli",
+    "typescript",
+    "nodejs"
+  ],
+  "author": "Sergio Reyes <sreyescurotto@gmail.com>",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/amandladev/pipeline-creator-node.git"
+  },
+  "bugs": {
+    "url": "https://github.com/amandladev/pipeline-creator-node/issues"
+  },
+  "homepage": "https://github.com/amandladev/pipeline-creator-node#readme",
+  "engines": {
+    "node": ">=18.0.0",
+    "npm": ">=8.0.0"
+  },
+  "dependencies": {
+    "commander": "^11.1.0",
+    "inquirer": "^9.2.12",
+    "chalk": "^5.3.0",
+    "ora": "^7.0.1",
+    "handlebars": "^4.7.8",
+    "yaml": "^2.3.4",
+    "fs-extra": "^11.1.1",
+    "glob": "^10.3.10",
+    "joi": "^17.11.0",
+    "aws-cdk-lib": "^2.100.0",
+    "constructs": "^10.3.0",
+    "aws-sdk": "^2.1490.0",
+    "axios": "^1.6.0",
+    "dotenv": "^16.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^20.8.0",
+    "@types/jest": "^29.5.5",
+    "@types/inquirer": "^9.0.7",
+    "@types/fs-extra": "^11.0.4",
+    "@types/handlebars": "^4.1.0",
+    "typescript": "^5.2.2",
+    "tsx": "^4.0.0",
+    "jest": "^29.7.0",
+    "ts-jest": "^29.1.1",
+    "@typescript-eslint/eslint-plugin": "^6.7.4",
+    "@typescript-eslint/parser": "^6.7.4",
+    "eslint": "^8.50.0",
+    "eslint-config-prettier": "^9.0.0",
+    "eslint-plugin-prettier": "^5.0.0",
+    "prettier": "^3.0.3",
+    "rimraf": "^5.0.5"
+  },
+  "files": [
+    "dist/**/*",
+    "templates/**/*",
+    "README.md",
+    "LICENSE"
+  ]
+}
